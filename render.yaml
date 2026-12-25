@@ -1,0 +1,21 @@
+# The online rooms. Render reads this file: https://render.com/deploy?repo=https://github.com/aidailyupdates2-cell/fenceline-play
+services:
+  - type: web
+    name: fenceline-rooms
+    runtime: node
+    region: frankfurt
+    # Free: sleeps after 15 minutes without players, the next visit waits about a minute.
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: node main.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 26.15.1
+      # Render sits behind Cloudflare, which writes the real player address here. X-Forwarded-For can be forged there.
+      - key: ADDRESS_HEADER
+        value: cf-connecting-ip
+      # Only this page may open rooms.
+      - key: ALLOWED_ORIGINS
+        value: https://aidailyupdates2-cell.github.io
